@@ -262,11 +262,11 @@ defmodule GenRegistry do
   def handle_call(
         :count_children,
         _from,
-        %__MODULE__{worker_type: worker_type, worker_module: worker_module} = state
+        %__MODULE__{worker_type: worker_type, workers: workers} = state
       ) do
     counts = [
       specs: 1,
-      active: count(worker_module),
+      active: count(workers),
       supervisors: 0,
       workers: 0
     ]

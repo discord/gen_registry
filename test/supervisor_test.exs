@@ -108,4 +108,28 @@ defmodule Supervisor.Test do
       Supervisor.stop(supervisor_pid)
     end
   end
+
+  describe "counting the children of a registry" do
+    test "uses the default name" do
+      {:ok, registry} = GenRegistry.start_link(ExampleWorker, name: ExampleWorker)
+      {:ok, _} = GenRegistry.start(ExampleWorker, :a)
+
+      assert %{active: 1, workers: 1} = Supervisor.count_children(registry)
+
+      GenServer.stop(registry)
+    end
+
+    test "uses the customized name of each registry" do
+      {:ok, registry_a} = GenRegistry.start_link(ExampleWorker, name: ExampleWorker.A)
+      {:ok, registry_b} = GenRegistry.start_link(ExampleWorker, name: ExampleWorker.B)
+      {:ok, _} = GenRegistry.start(ExampleWorker.A, :a)
+      {:ok, _} = GenRegistry.start(ExampleWorker.A, :b)
+
+      assert %{active: 2, workers: 2} = Supervisor.count_children(registry_a)
+      assert %{active: 0, workers: 0} = Supervisor.count_children(registry_b)
+
+      GenServer.stop(registry_a)
+      GenServer.stop(registry_b)
+    end
+  end
 end
